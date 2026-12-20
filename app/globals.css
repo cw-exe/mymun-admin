@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/*
+ * MYMUN design tokens — see lib/tokens.ts for the canonical TS source.
+ * Palette and type come from the Visual Identity & Design Language guide (pp. 04–05).
+ */
+@theme {
+  --color-navy: #081A34;
+  --color-gold: #EBC16A;
+  --color-ivory: #F5F2EA;
+  --color-midnight: #142D4E;
+  --color-antique: #B38B40;
+  --color-maroon: #862C3B;
+  --color-pure-white: #FFFFFF;
+  --color-status-green: #39735B;
+  --color-neutral-grey: #D9DFE5;
+
+  --font-display: Optima, Candara, "Trebuchet MS", sans-serif;
+  --font-body: "Avenir Next", Inter, system-ui, -apple-system, sans-serif;
+  --font-label: Montserrat, "Avenir Next", system-ui, sans-serif;
+  --font-ceremonial: "Cormorant Garamond", Garamond, serif;
+
+  --tracking-display: 0.08em;
+  --tracking-display-wide: 0.15em;
+}
+
+@font-face {
+  font-family: "Optima";
+  src: url("/brand/fonts/Optima-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Optima";
+  src: url("/brand/fonts/Optima-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Optima";
+  src: url("/brand/fonts/Optima-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Optima";
+  src: url("/brand/fonts/Optima-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+html, body {
+  background: var(--color-ivory);
+  color: var(--color-navy);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-gold) 40%, transparent);
+  color: var(--color-navy);
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+@keyframes nav-progress {
+  0%   { transform: translateX(-100%); }
+  30%  { transform: translateX(-20%); }
+  70%  { transform: translateX(10%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print layout — used by /reports/[id]. Hides sidebar + nav progress + any
+ * element flagged `data-print="hide"`. Keeps text black-on-white for ink
+ * economy and ensures tables don't break mid-row. */
+@media print {
+  @page { margin: 18mm; size: A4; }
+  html, body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+  aside, nav, button, [data-print="hide"] {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  a { color: inherit !important; text-decoration: none !important; }
+  table, tr, td, th { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  h1, h2, h3 { color: #081A34 !important; }
+}
