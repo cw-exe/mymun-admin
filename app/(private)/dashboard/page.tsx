@@ -13,6 +13,7 @@ import { OverviewExport } from "./OverviewExport";
 import { StaleBanner } from "@/components/brand/StaleBanner";
 import { Sparkline } from "@/components/metrics/Sparkline";
 import { loadConferenceScheduleHistory } from "@/lib/metrics/history";
+import { SyncAllButton } from "@/components/sync/SyncAllButton";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +99,21 @@ export default async function DashboardPage() {
       />
 
       <StaleBanner />
+
+      <section className="rounded-lg border border-gold/40 bg-pure-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-label text-[11px] uppercase text-navy/60" style={{ letterSpacing: "0.18em" }}>
+              Data freshness
+            </p>
+            <p className="mt-1 font-display text-lg text-navy">Update &amp; sync all workbooks</p>
+            <p className="mt-1 max-w-xl text-sm text-navy/60">
+              Pulls the latest from every connected workbook, recomputes metrics, and records a snapshot. Press before each leadership review.
+            </p>
+          </div>
+          <SyncAllButton label="Update & sync" size="lg" />
+        </div>
+      </section>
 
       {connectedCount === 0 && (
         <section className="rounded-lg border border-navy/10 bg-pure-white p-6">

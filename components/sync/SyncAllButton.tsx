@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { syncAll, type SyncAllResult } from "./actions";
+import clsx from "clsx";
+import { syncAll, type SyncAllResult } from "@/app/(private)/settings/sources/actions";
 
 const STATE_TONE: Record<string, string> = {
   healthy:          "text-status-green",
@@ -25,7 +26,10 @@ const STATE_LABEL: Record<string, string> = {
   disabled:             "Disabled"
 };
 
-export function SyncAllButton() {
+export function SyncAllButton({
+  label = "Sync everything",
+  size = "md"
+}: { label?: string; size?: "md" | "lg" } = {}) {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<SyncAllResult | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -58,13 +62,16 @@ export function SyncAllButton() {
           onClick={run}
           disabled={isPending}
           aria-busy={isPending}
-          className="inline-flex items-center gap-2 rounded-sm bg-gold px-4 py-2 font-label text-xs uppercase text-navy transition hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
+          className={clsx(
+            "inline-flex items-center gap-2 rounded-sm bg-gold font-label uppercase text-navy transition hover:brightness-95 disabled:cursor-wait disabled:opacity-70",
+            size === "lg" ? "px-6 py-3 text-sm" : "px-4 py-2 text-xs"
+          )}
           style={{ letterSpacing: "0.18em" }}
         >
           {isPending && (
-            <span aria-hidden="true" className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-navy/30 border-t-navy" />
+            <span aria-hidden="true" className={clsx("inline-block animate-spin rounded-full border-2 border-navy/30 border-t-navy", size === "lg" ? "h-4 w-4" : "h-3 w-3")} />
           )}
-          {isPending ? "Syncing all…" : "Sync everything"}
+          {isPending ? "Syncing…" : label}
         </button>
         {summary && (
           <span

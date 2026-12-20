@@ -136,24 +136,30 @@ Day-to-day actions and where they live:
 These were in the original brief but deliberately deferred per leadership decision:
 
 - Per-user Supabase Auth and role-based scoping (gate password is the sole authorisation)
+- **Scheduled sync** — cron is disabled to conserve Vercel compute (other projects run on the same account). Syncs are manual via the prominent "Update & sync" button on `/dashboard` or `/settings/sources`.
 
-Scheduled sync and daily snapshots were reinstated after the initial delivery. See §12 and §13.
+Daily snapshots still accumulate — every manual sync writes to `task_snapshots`, so the history sparkline on `/dashboard` builds up over time.
 
-## 12. Scheduled sync
+## 12. Manual sync vs. optional scheduled sync
 
-`vercel.json` configures a daily cron (`0 1 * * *` — 01:00 UTC = 09:00 Asia/Kuala_Lumpur) that calls `/api/sync/scheduled`. Vercel sends the `Authorization: Bearer <value>` header where `<value>` comes from the Vercel project env var `CRON_SECRET`. The handler compares that token (constant-time) against `MYMUN_SCHEDULED_SYNC_SECRET`.
+The dashboard has a prominent **Update & sync** button that triggers a full sync of all enabled sources. Press it before each leadership review.
 
-**Vercel plan note:** the Hobby plan only permits daily cron. If you upgrade to Pro and want more frequent syncs, edit `vercel.json` (e.g. `7 * * * *` for hourly) and redeploy. The `/settings/sources` "Sync everything" button always works regardless of plan — cron is just a convenience.
+A bearer-authenticated endpoint at `/api/sync/scheduled` also exists for optional external automation (a self-hosted cron, GitHub Actions on schedule, etc.):
 
-**Configure for production:**
+```
+curl -H "Authorization: Bearer $MYMUN_SCHEDULED_SYNC_SECRET" \
+     https://admin.malaysiayouthmun.com/api/sync/scheduled
+```
 
-1. Generate a secret: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-2. In Vercel project settings add **both** `MYMUN_SCHEDULED_SYNC_SECRET` and `CRON_SECRET` with the same value, server-only scope.
-3. Deploy. Vercel's Cron tab will show the schedule.
-4. Trigger manually to test: `curl -H "Authorization: Bearer $SECRET" https://admin.malaysiayouthmun.com/api/sync/scheduled`
-5. Verify the run appears at `/settings/sources/sync-log`.
+The endpoint requires `MYMUN_SCHEDULED_SYNC_SECRET` to be set — if it's missing, the endpoint returns 503, so no accidental unauthenticated sync. Leave the env var unset if you don't want this endpoint callable at all.
 
-The handler is safe to call multiple times — runs are serial per source, and any run will overwrite the last-sync state atomically.
+No `vercel.json` cron is configured. If you ever want Vercel Cron (Pro plan), add a `vercel.json` with:
+
+```json
+{ "crons": [{ "path": "/api/sync/scheduled", "schedule": "0 1 * * *" }] }
+```
+
+and set both `MYMUN_SCHEDULED_SYNC_SECRET` and `CRON_SECRET` to the same value in Vercel project env.
 
 ## 13. Daily snapshots + history chart
 

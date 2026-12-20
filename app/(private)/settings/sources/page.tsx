@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { serviceAccountEmail } from "@/lib/sources/driveClient";
 import Link from "next/link";
 import { SourceRow } from "./SourceRow";
-import { SyncAllButton } from "./SyncAllButton";
+import { SyncAllButton } from "@/components/sync/SyncAllButton";
 
 export const dynamic = "force-dynamic";
 
