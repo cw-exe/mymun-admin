@@ -141,7 +141,9 @@ Scheduled sync and daily snapshots were reinstated after the initial delivery. S
 
 ## 12. Scheduled sync
 
-`vercel.json` configures an hourly cron (`7 * * * *`) that calls `/api/sync/scheduled`. Vercel sends the `Authorization: Bearer <value>` header where `<value>` comes from the Vercel project env var `CRON_SECRET`. The handler compares that token (constant-time) against `MYMUN_SCHEDULED_SYNC_SECRET`.
+`vercel.json` configures a daily cron (`0 1 * * *` — 01:00 UTC = 09:00 Asia/Kuala_Lumpur) that calls `/api/sync/scheduled`. Vercel sends the `Authorization: Bearer <value>` header where `<value>` comes from the Vercel project env var `CRON_SECRET`. The handler compares that token (constant-time) against `MYMUN_SCHEDULED_SYNC_SECRET`.
+
+**Vercel plan note:** the Hobby plan only permits daily cron. If you upgrade to Pro and want more frequent syncs, edit `vercel.json` (e.g. `7 * * * *` for hourly) and redeploy. The `/settings/sources` "Sync everything" button always works regardless of plan — cron is just a convenience.
 
 **Configure for production:**
 
